@@ -1,3 +1,4 @@
+
 # Bharat Rathod — Portfolio
 
 Full-stack personal portfolio. React (Vite) frontend + Node/Express/MongoDB backend
