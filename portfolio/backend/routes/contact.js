@@ -1,52 +1,55 @@
 import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
 import Contact from "../models/Contact.js";
 
 const router = Router();
 
-const EMAIL_RE = /^\S+@\S+\.\S+$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const LIMITS = { name: 100, email: 150, subject: 200, message: 5000 };
 
-router.post("/", async (req, res) => {
+// 5 messages per IP every 15 minutes is plenty for a real person.
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { message: "Too many messages from this network. Please try again later or email me directly." },
+});
+
+export function validateContact(body) {
+  const clean = {};
+  const errors = {};
+  for (const key of Object.keys(LIMITS)) {
+    const value = typeof body?.[key] === "string" ? body[key].trim() : "";
+    clean[key] = value;
+    if (!value) errors[key] = "This field is required.";
+    else if (value.length > LIMITS[key]) errors[key] = `Must be ${LIMITS[key]} characters or fewer.`;
+  }
+  if (clean.email && !errors.email && !EMAIL_RE.test(clean.email)) errors.email = "Enter a valid email.";
+  if (clean.message && !errors.message && clean.message.length < 10) errors.message = "Message is too short.";
+  return { clean, errors };
+}
+
+router.post("/", limiter, async (req, res, next) => {
   try {
-    const { name, email, subject, message } = req.body ?? {};
+    // Honeypot: bots fill the hidden "website" field. Pretend success and store nothing.
+    if (typeof req.body?.website === "string" && req.body.website.trim() !== "") {
+      return res.status(201).json({ message: "Thanks, your message was sent." });
+    }
 
-    const errors = {};
-    if (!name || !String(name).trim()) errors.name = "Name is required.";
-    if (!email || !String(email).trim()) errors.email = "Email is required.";
-    else if (!EMAIL_RE.test(String(email).trim())) errors.email = "Enter a valid email.";
-    if (!subject || !String(subject).trim()) errors.subject = "Subject is required.";
-    if (!message || !String(message).trim()) errors.message = "Message can't be empty.";
-
+    const { clean, errors } = validateContact(req.body);
     if (Object.keys(errors).length > 0) {
       return res.status(400).json({ message: "Please fix the highlighted fields.", errors });
     }
 
-    const contact = await Contact.create({
-      name: String(name).trim(),
-      email: String(email).trim(),
-      subject: String(subject).trim(),
-      message: String(message).trim(),
-    });
-
-    return res.status(201).json({
-      message: "Message received — thanks for reaching out.",
-      id: contact._id,
-    });
+    await Contact.create(clean);
+    return res.status(201).json({ message: "Thanks, your message was sent. I'll reply by email." });
   } catch (err) {
-    console.error("Contact submission error:", err);
-    return res.status(500).json({ message: "Something went wrong on our end. Please try again shortly." });
+    return next(err);
   }
 });
 
-// Simple listing endpoint (unauthenticated for now) so Bharat can check messages.
-// Consider protecting this with an auth check before sharing the URL publicly.
-router.get("/", async (_req, res) => {
-  try {
-    const contacts = await Contact.find().sort({ createdAt: -1 }).limit(100);
-    res.json(contacts);
-  } catch (err) {
-    console.error("Contact fetch error:", err);
-    res.status(500).json({ message: "Could not load messages." });
-  }
-});
+// Note: there is intentionally no GET route. Read messages in MongoDB Atlas,
+// so visitors' names and emails are never exposed publicly.
 
 export default router;
