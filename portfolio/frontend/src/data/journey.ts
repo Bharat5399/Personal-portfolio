@@ -13,9 +13,9 @@ export const milestones: Milestone[] = [
   {
     step: "01",
     place: "Buldhana",
-    title: "Where it started",
-    period: "School",
-    detail: "Grew up and finished my schooling in my village in Buldhana district, Maharashtra.",
+    title: "Schooling",
+    period: "2019 – 2020",
+    detail: "Completed my secondary education (10th) at Shri Aundheshwar Vidyalaya, Buldhana district.",
   },
   {
     step: "02",
@@ -27,25 +27,25 @@ export const milestones: Milestone[] = [
   {
     step: "03",
     place: "Pune",
-    title: "A new city",
+    title: "Engineering in Pune",
     period: "2022",
-    detail: "Moved to Pune to study at Marathwada Mitra Mandal's College of Engineering.",
+    detail: "Joined Marathwada Mitra Mandal's College of Engineering, Pune (SPPU).",
   },
   {
     step: "04",
-    place: "Engineering",
-    title: "Electronics & Telecommunication",
+    place: "B.E. + Data Science Honours",
+    title: "Strong fundamentals",
     period: "2022 – 2026",
     detail:
-      "B.E. in E&TC with Honours in Data Science. PCB design and control panel internships, DD Robocon, and a smart-helmet research paper at IGNITE-2026.",
+      "B.E. in E&TC with Honours in Data Science. Built a base in programming, data structures, databases and networks, plus industry internships and a research paper at IGNITE-2026.",
   },
   {
     step: "05",
-    place: "Software Development",
-    title: "Building for the web",
+    place: "Full Stack Development",
+    title: "Shipping real software",
     period: "Now",
     detail:
-      "Full stack development with React, Node.js, Express and MongoDB. Shipping real apps like GyanSetu and Axovest, and growing in cloud and DevOps.",
+      "Building and deploying full stack apps with React, Node.js, Express and MongoDB, like GyanSetu and Axovest, and growing in cloud and DevOps.",
   },
 ];
 

@@ -14,12 +14,12 @@ portfolio/
 
 | Section | Notes |
 | --- | --- |
-| 3D world | One fixed particle field (React Three Fiber + a custom shader) behind the whole page. As you scroll, about 9,000 particles morph between shapes for each section: a signal planet, the Buldhana → Pune pathway, a PCB chip, signal waves, a `</>` symbol, a double helix and a globe. The camera dollies per section and the particles react to the mouse. |
+| 3D world | One fixed particle field (React Three Fiber + a custom shader) behind the whole page. As you scroll, about 9,000 particles morph between shapes for each section: a signal planet, a journey pathway, a service network, signal waves, a `</>` symbol, a double helix and a globe. The camera dollies per section and the particles react to the mouse. |
 | Hero | Animated name, role, tagline, location, Explore My Work and Download Resume buttons, GitHub, LinkedIn and LeetCode links. |
-| Journey | Portrait, story, and a scroll-drawn pathway: Buldhana → Deulgaon Raja → Pune → Engineering → Software Development. |
-| Engineering | Electronics and Software Engineering side by side, joined by the Honours in Data Science badge. |
+| About | Portrait, professional summary, and a scroll-drawn education-to-software pathway. |
+| What I do | Six software pillars (frontend, backend, databases, cloud & DevOps, problem solving) plus the Honours in Data Science highlight. |
 | Skills | A draggable 3D sphere of skill tags (CSS 3D, real text) plus filterable groups. No percentages or ratings. |
-| Featured projects | GyanSetu, Axovest, Smart Helmet and Morya Photography as tilt cards, each with a case study dialog (problem, features, architecture, role, screenshots, links). |
+| Featured projects | GyanSetu, Axovest and Smart Helmet as tilt cards, each with a case study dialog (problem, features, architecture, role, screenshots, links). |
 | Experience | Scroll-filled vertical timeline: internships, IGNITE-2026, DD Robocon, Honours, education; then certifications (click to enlarge). |
 | GitHub and LeetCode | Live data from GitHub's public REST API, cached for 30 minutes, with a fallback message if the API fails. LeetCode has no official API, so it shows the resume figure and a profile link. |
 | Contact | Validated form that posts to the backend. If no backend URL is configured, or it fails, the visitor can send the message by email instead. |

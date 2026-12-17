@@ -5,10 +5,8 @@ import axApi from "../assets/projects/axovest-api-docs.webp";
 import gsHome from "../assets/projects/gyansetu-home.webp";
 import gsAbout from "../assets/projects/gyansetu-about.webp";
 import gsSignup from "../assets/projects/gyansetu-signup.webp";
-import moryaHero from "../assets/projects/morya-hero.webp";
-import moryaGallery from "../assets/projects/morya-gallery.webp";
 
-export type ProjectId = "gyansetu" | "axovest" | "helmet" | "morya";
+export type ProjectId = "gyansetu" | "axovest" | "helmet";
 
 export interface ProjectLink {
   label: string;
@@ -133,7 +131,7 @@ export const projects: Project[] = [
     index: "03",
     name: "Smart Helmet",
     tagline: "Alcohol detection and engine locking for safer two-wheeler rides",
-    kind: "Embedded · IoT · Research",
+    kind: "Research · IGNITE-2026",
     problem:
       "Drunk riding and riding without a helmet cause many two-wheeler accidents, and after a crash help often arrives late. This helmet checks the rider before the engine can start, and calls for help if something goes wrong on the road.",
     stack: ["ESP32", "MQ-3 Alcohol Sensor", "GPS", "GSM", "MPU6050", "IR Sensor", "Relay"],
@@ -159,29 +157,5 @@ export const projects: Project[] = [
     links: [],
     shots: [],
     accent: "#fbbf77",
-  },
-  {
-    id: "morya",
-    index: "04",
-    name: "Morya Photography",
-    tagline: "A cinematic, responsive website for a wedding photography studio",
-    kind: "Frontend · Responsive design",
-    problem:
-      "A photography studio needs a website that feels as premium as its work, loads quickly on phones, and turns visitors into bookings.",
-    stack: ["React", "Vite", "Tailwind CSS", "Framer Motion", "React Icons", "GitHub Actions"],
-    features: [
-      "Full-screen cinematic hero with a slideshow and smooth Framer Motion transitions",
-      "Masonry photo gallery with category filters (wedding, pre-wedding, drone and more) and a lightbox",
-      "Animated service cards and a video reels section",
-      "One-tap booking through WhatsApp from the hero and booking sections",
-      "Loading screen, scroll progress bar, back-to-top button and particle background",
-      "Responsive layout for mobile, tablet and desktop, with a GitHub Actions deploy workflow",
-    ],
-    links: [{ label: "Source code", href: "https://github.com/Bharat5399/Morya-Photography", kind: "github" }],
-    shots: [
-      { src: moryaHero, alt: "Morya Photography home page with gold MORYA heading", caption: "Cinematic hero" },
-      { src: moryaGallery, alt: "Morya Photography gallery with category filters", caption: "Gallery with filters" },
-    ],
-    accent: "#e8c27a",
   },
 ];

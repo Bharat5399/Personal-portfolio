@@ -5,8 +5,8 @@ import { profile } from "../data/profile";
 import { useActiveSection } from "../hooks/useActiveSection";
 
 const links = [
-  { id: "journey", label: "Journey" },
-  { id: "engineering", label: "Engineering" },
+  { id: "journey", label: "About" },
+  { id: "engineering", label: "Expertise" },
   { id: "skills", label: "Skills" },
   { id: "projects", label: "Projects" },
   { id: "experience", label: "Experience" },

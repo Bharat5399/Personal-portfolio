@@ -74,9 +74,9 @@ export default function Hero() {
             {...fadeUp(0.55)}
             className="mt-7 font-mono text-[13px] uppercase tracking-[0.22em] text-cyan sm:text-sm"
           >
-            <span className="block sm:inline">Electronics Engineer</span>
+            <span className="block sm:inline">Full Stack Developer</span>
             <span className="hidden text-faint sm:inline"> | </span>
-            <span className="mt-1.5 block sm:mt-0 sm:inline">Full Stack Developer</span>
+            <span className="mt-1.5 block sm:mt-0 sm:inline">Software Engineer</span>
           </motion.p>
 
           <motion.p {...fadeUp(0.3)} className="mt-4 font-display text-[clamp(1.35rem,3vw,2.2rem)] font-medium leading-tight tracking-[-0.02em]">
