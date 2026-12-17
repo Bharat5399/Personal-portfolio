@@ -9,7 +9,7 @@ const links = [
   { id: "engineering", label: "Expertise" },
   { id: "skills", label: "Skills" },
   { id: "projects", label: "Projects" },
-  { id: "experience", label: "Experience" },
+  { id: "experience", label: "Education" },
   { id: "contact", label: "Contact" },
 ];
 const ids = ["home", ...links.map((l) => l.id)];

@@ -20,7 +20,7 @@ portfolio/
 | What I do | Six software pillars (frontend, backend, databases, cloud & DevOps, problem solving) plus the Honours in Data Science highlight. |
 | Skills | A draggable 3D sphere of skill tags (CSS 3D, real text) plus filterable groups. No percentages or ratings. |
 | Featured projects | GyanSetu, Axovest and Smart Helmet as tilt cards, each with a case study dialog (problem, features, architecture, role, screenshots, links). |
-| Experience | Scroll-filled vertical timeline: internships, IGNITE-2026, DD Robocon, Honours, education; then certifications (click to enlarge). |
+| Education | Scroll-filled vertical timeline: IGNITE-2026, DD Robocon, Honours, education; then certifications (click to enlarge). |
 | GitHub and LeetCode | Live data from GitHub's public REST API, cached for 30 minutes, with a fallback message if the API fails. LeetCode has no official API, so it shows the resume figure and a profile link. |
 | Contact | Validated form that posts to the backend. If no backend URL is configured, or it fails, the visitor can send the message by email instead. |
 
