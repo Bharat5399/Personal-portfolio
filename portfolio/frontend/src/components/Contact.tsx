@@ -2,7 +2,7 @@ import { useState, type ChangeEvent, type FormEvent } from "react";
 import { AlertCircle, ArrowUpRight, CheckCircle2, FileDown, Loader2, Mail, Send } from "lucide-react";
 import { profile } from "../data/profile";
 import { apiUrl, limits, mailtoHref, sendContact, validate, type ContactForm } from "../lib/contact";
-import { GithubIcon, LinkedinIcon, Reveal, SectionHeader, Serif } from "./ui";
+import { GithubIcon, LeetcodeIcon, LinkedinIcon, Reveal, SectionHeader, Serif } from "./ui";
 
 const empty: ContactForm = { name: "", email: "", subject: "", message: "", website: "" };
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; msg: string } | { kind: "error"; msg: string };
@@ -74,10 +74,10 @@ export default function Contact() {
   );
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="relative py-24 md:py-32 border-t border-line overflow-hidden">
+    <section id="contact" data-scene="globe" aria-labelledby="contact-title" className="relative py-24 md:py-32 overflow-hidden">
       <div
         className="pointer-events-none absolute bottom-[-30%] left-1/2 h-[600px] w-[1000px] -translate-x-1/2 rounded-full opacity-30 blur-3xl"
-        style={{ background: "radial-gradient(closest-side, rgba(125,140,255,0.25), transparent)" }}
+        style={{ background: "radial-gradient(closest-side, rgba(59,130,246,0.22), transparent)" }}
         aria-hidden
       />
       <div className="container-x relative">
@@ -90,12 +90,12 @@ export default function Contact() {
               Let's <Serif>talk.</Serif>
             </>
           }
-          lead="I'm looking for Full Stack, Backend (Node.js) and entry-level Software Engineer roles. The quickest way to reach me is email."
+          lead="I'm looking for Full Stack Developer and Software Engineer roles. Send a message here or email me directly."
         />
 
         <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
           <Reveal className="space-y-3">
-            <a href={`mailto:${profile.email}`} className="group flex items-center justify-between gap-4 rounded-2xl border border-line bg-panel/60 p-5 transition-colors hover:border-line-strong">
+            <a href={`mailto:${profile.email}`} className="group flex items-center justify-between gap-4 rounded-2xl border border-line bg-panel/50 backdrop-blur-md p-5 transition-colors hover:border-line-strong">
               <span className="flex items-center gap-4 min-w-0">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line bg-ink text-iris">
                   <Mail size={17} />
@@ -110,8 +110,9 @@ export default function Contact() {
             {[
               { href: profile.social.linkedin, label: "LinkedIn", value: "bharat-rathod", Icon: LinkedinIcon },
               { href: profile.social.github, label: "GitHub", value: "Bharat5399", Icon: GithubIcon },
+              { href: profile.social.leetcode, label: "LeetCode", value: "BharatRathod", Icon: LeetcodeIcon },
             ].map(({ href, label, value, Icon }) => (
-              <a key={label} href={href} target="_blank" rel="noreferrer" className="group flex items-center justify-between gap-4 rounded-2xl border border-line bg-panel/60 p-5 transition-colors hover:border-line-strong">
+              <a key={label} href={href} target="_blank" rel="noreferrer" className="group flex items-center justify-between gap-4 rounded-2xl border border-line bg-panel/50 backdrop-blur-md p-5 transition-colors hover:border-line-strong">
                 <span className="flex items-center gap-4">
                   <span className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-ink text-fg">
                     <Icon size={17} />

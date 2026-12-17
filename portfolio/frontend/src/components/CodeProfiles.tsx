@@ -53,7 +53,7 @@ export default function CodeProfiles() {
   }, []);
 
   return (
-    <section ref={ref} id="code" aria-labelledby="code-title" className="relative py-24 md:py-32 border-t border-line">
+    <section ref={ref} id="code" data-scene="globe" aria-labelledby="code-title" className="relative py-24 md:py-32">
       <div className="container-x">
         <SectionHeader
           id="code-title"
@@ -70,7 +70,7 @@ export default function CodeProfiles() {
         <div className="grid gap-4 lg:grid-cols-[1.4fr_0.6fr]">
           {/* GitHub */}
           <Reveal>
-            <article className="h-full rounded-2xl border border-line bg-panel/60 p-6 sm:p-8" aria-live="polite" aria-busy={state.status === "loading"}>
+            <article className="h-full rounded-2xl border border-line bg-panel/50 backdrop-blur-md p-6 sm:p-8" aria-live="polite" aria-busy={state.status === "loading"}>
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <span className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-ink">
@@ -175,14 +175,14 @@ export default function CodeProfiles() {
 
           {/* LeetCode: no official public API, so no live numbers are shown. */}
           <Reveal delay={0.06}>
-            <article className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-panel/60 p-6 sm:p-8">
+            <article className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-panel/50 backdrop-blur-md p-6 sm:p-8">
               <div
                 className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full opacity-30 blur-3xl"
-                style={{ background: "radial-gradient(closest-side, #f2bf98, transparent)" }}
+                style={{ background: "radial-gradient(closest-side, #38e1f5, transparent)" }}
                 aria-hidden
               />
               <div className="relative flex items-center gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-ink text-peach">
+                <span className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-ink text-cyan">
                   <LeetcodeIcon size={20} />
                 </span>
                 <div>

@@ -16,10 +16,15 @@ export function useMediaQuery(query: string): boolean {
 
 export const usePrefersReducedMotion = () => useMediaQuery("(prefers-reduced-motion: reduce)");
 
-/** 3D runs only on larger screens with a fine pointer, WebGL support and motion allowed. */
-export function useCan3D(): boolean {
+/**
+ * Decides how the 3D world runs on this device:
+ * - "off": reduced motion requested, no WebGL, very low-end CPU or Data Saver on (a static backdrop is shown);
+ * - "lite": phones and tablets (fewer particles, lower resolution);
+ * - "full": laptops and desktops.
+ */
+export function use3DMode(): "off" | "lite" | "full" {
   const reduced = usePrefersReducedMotion();
-  const large = useMediaQuery("(min-width: 900px)");
+  const large = useMediaQuery("(min-width: 1024px) and (pointer: fine)");
   const [webgl] = useState(() => {
     if (typeof document === "undefined") return false;
     try {
@@ -29,6 +34,8 @@ export function useCan3D(): boolean {
       return false;
     }
   });
-  const lowPower = typeof navigator !== "undefined" && (navigator.hardwareConcurrency ?? 8) <= 2;
-  return !reduced && large && webgl && !lowPower;
+  const nav = typeof navigator !== "undefined" ? (navigator as Navigator & { connection?: { saveData?: boolean } }) : undefined;
+  const lowPower = (nav?.hardwareConcurrency ?? 8) <= 2 || !!nav?.connection?.saveData;
+  if (reduced || !webgl || lowPower) return "off";
+  return large ? "full" : "lite";
 }

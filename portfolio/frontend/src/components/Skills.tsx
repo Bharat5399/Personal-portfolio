@@ -1,111 +1,221 @@
-import { useState, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Braces, Cloud, Database, LayoutTemplate, Server, Wrench, type LucideIcon } from "lucide-react";
-import { skillGroups, type ProjectId } from "../data/skills";
+import { skillGroups } from "../data/skills";
+import { usePrefersReducedMotion, useMediaQuery } from "../hooks/useMediaQuery";
 import { Reveal, SectionHeader, Serif } from "./ui";
 
-const icons: Record<string, LucideIcon> = {
-  languages: Braces,
-  frontend: LayoutTemplate,
-  backend: Server,
-  database: Database,
-  cloud: Cloud,
-  tools: Wrench,
-};
+interface Tag {
+  name: string;
+  group: string;
+  color: string;
+  base: [number, number, number];
+}
 
-const filters: { id: "all" | ProjectId; label: string }[] = [
-  { id: "all", label: "All skills" },
-  { id: "axovest", label: "Used in Axovest" },
-  { id: "gyansetu", label: "Used in GyanSetu" },
-];
+/**
+ * A 3D sphere of skill tags made with CSS transforms, so every tag is real,
+ * selectable text. Drag (or swipe) to spin it; picking a group lights up its tags.
+ */
+function SkillSphere({ active }: { active: string | null }) {
+  const reduced = usePrefersReducedMotion();
+  const small = useMediaQuery("(max-width: 640px)");
+  const wrap = useRef<HTMLDivElement>(null);
+  const tagRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const rot = useRef({ x: -0.25, y: 0, vx: 0, vy: reduced ? 0 : 0.0035, dragging: false, lx: 0, ly: 0 });
+  const visible = useRef(false);
 
-function spotlight(e: PointerEvent<HTMLElement>) {
-  const r = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty("--x", `${e.clientX - r.left}px`);
-  e.currentTarget.style.setProperty("--y", `${e.clientY - r.top}px`);
+  const tags = useMemo<Tag[]>(() => {
+    const flat = skillGroups.flatMap((g) => g.skills.map((name) => ({ name, group: g.id, color: g.color })));
+    const n = flat.length;
+    return flat.map((t, i) => {
+      const y = 1 - (i / (n - 1)) * 2;
+      const r = Math.sqrt(1 - y * y);
+      const th = Math.PI * (3 - Math.sqrt(5)) * i;
+      return { ...t, base: [Math.cos(th) * r, y, Math.sin(th) * r] };
+    });
+  }, []);
+
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => (visible.current = e.isIntersecting));
+    io.observe(el);
+    let raf = 0;
+    const R = () => (el.clientWidth / 2) * (el.clientWidth < 480 ? 0.6 : 0.76);
+
+    const render = () => {
+      raf = requestAnimationFrame(render);
+      const s = rot.current;
+      if (!visible.current) return;
+      if (!s.dragging) {
+        s.y += s.vy;
+        s.x += s.vx;
+        // Ease back to the idle spin after a flick.
+        s.vy += ((reduced ? 0 : 0.0035) - s.vy) * 0.02;
+        s.vx *= 0.95;
+      }
+      const cx = Math.cos(s.x), sx = Math.sin(s.x), cy = Math.cos(s.y), sy = Math.sin(s.y);
+      const radius = R();
+      tags.forEach((t, i) => {
+        const node = tagRefs.current[i];
+        if (!node) return;
+        const [x0, y0, z0] = t.base;
+        const x1 = x0 * cy + z0 * sy;
+        const z1 = -x0 * sy + z0 * cy;
+        const y2 = y0 * cx - z1 * sx;
+        const z2 = y0 * sx + z1 * cx;
+        const depth = (z2 + 1) / 2; // 0 back .. 1 front
+        const scale = 0.62 + depth * 0.55;
+        node.style.transform = `translate3d(${x1 * radius}px, ${y2 * radius}px, 0) translate(-50%, -50%) scale(${scale})`;
+        node.style.zIndex = String(Math.round(depth * 100));
+        node.style.setProperty("--depth", depth.toFixed(3));
+      });
+    };
+    render();
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+    };
+  }, [tags, reduced]);
+
+  const onDown = (e: React.PointerEvent) => {
+    const s = rot.current;
+    s.dragging = true;
+    s.lx = e.clientX;
+    s.ly = e.clientY;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+  const onMove = (e: React.PointerEvent) => {
+    const s = rot.current;
+    if (!s.dragging) return;
+    const dx = e.clientX - s.lx;
+    const dy = e.clientY - s.ly;
+    s.lx = e.clientX;
+    s.ly = e.clientY;
+    s.y += dx * 0.008;
+    s.x -= dy * 0.008;
+    s.vy = dx * 0.0016;
+    s.vx = -dy * 0.0016;
+  };
+  const onUp = () => (rot.current.dragging = false);
+
+  return (
+    <div
+      ref={wrap}
+      onPointerDown={onDown}
+      onPointerMove={onMove}
+      onPointerUp={onUp}
+      onPointerCancel={onUp}
+      className="relative mx-auto aspect-square w-full max-w-[560px] cursor-grab touch-pan-y select-none active:cursor-grabbing"
+      aria-label="Interactive sphere of skills. Drag to rotate."
+      role="img"
+    >
+      <div className="absolute inset-[11%] rounded-full border border-line bg-[radial-gradient(circle_at_50%_40%,rgba(59,130,246,0.14),transparent_65%)]" aria-hidden />
+      <div className="absolute inset-[11%] rounded-full border border-cyan/10 [transform:rotateX(70deg)]" aria-hidden />
+      <div className="absolute left-1/2 top-1/2">
+        {tags.map((t, i) => {
+          const dim = active && active !== t.group;
+          return (
+            <span
+              key={t.name}
+              ref={(el) => {
+                tagRefs.current[i] = el;
+              }}
+              className="absolute left-0 top-0 whitespace-nowrap rounded-full border px-3 py-1 font-medium will-change-transform transition-[opacity,box-shadow,background-color] duration-300"
+              style={{
+                fontSize: small ? 11 : 13,
+                color: dim ? "#6b7799" : "#eaf1ff",
+                borderColor: dim ? "rgba(150,180,255,0.08)" : `${t.color}66`,
+                background: dim ? "rgba(6,10,24,0.5)" : `linear-gradient(180deg, ${t.color}26, rgba(6,10,24,0.75))`,
+                boxShadow: active === t.group ? `0 0 24px -4px ${t.color}` : "none",
+                opacity: dim ? 0.35 : "calc(0.35 + var(--depth, 1) * 0.65)",
+              }}
+            >
+              {t.name}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 export default function Skills() {
-  const [filter, setFilter] = useState<"all" | ProjectId>("all");
+  const [active, setActive] = useState<string | null>(null);
+  const shown = skillGroups.filter((g) => !active || g.id === active);
 
   return (
-    <section id="skills" aria-labelledby="skills-title" className="relative py-24 md:py-32 border-t border-line">
+    <section id="skills" data-scene="waves" aria-labelledby="skills-title" className="relative py-28 md:py-36">
       <div className="container-x">
         <SectionHeader
           id="skills-title"
-          index="02"
+          index="03"
           label="Skills"
           title={
             <>
-              Tools I use, and <Serif>where I used them.</Serif>
+              The tools I build with, <Serif>grouped honestly.</Serif>
             </>
           }
-          lead="No percentage bars. Pick a project to see which skills it actually uses in its code."
+          lead="No percentage bars or star ratings, just what I use. Drag the sphere to spin it, or pick a group to light it up."
         />
 
-        <Reveal className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter skills by project">
-          {filters.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              aria-pressed={filter === f.id}
-              onClick={() => setFilter(f.id)}
-              className={`relative rounded-full px-4 py-2 text-sm transition-colors ${
-                filter === f.id ? "text-ink" : "text-muted hover:text-fg border border-line"
-              }`}
-            >
-              {filter === f.id && (
-                <motion.span layoutId="skill-filter" className="absolute inset-0 -z-0 rounded-full bg-fg" transition={{ type: "spring", stiffness: 400, damping: 34 }} />
-              )}
-              <span className="relative">{f.label}</span>
-            </button>
-          ))}
-        </Reveal>
+        <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
+          <Reveal>
+            <SkillSphere active={active} />
+          </Reveal>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {skillGroups.map((g, gi) => {
-            const Icon = icons[g.id] ?? Wrench;
-            return (
-              <Reveal key={g.id} delay={gi * 0.05}>
-                <article
-                  onPointerMove={spotlight}
-                  className="group relative h-full overflow-hidden rounded-2xl border border-line bg-panel/60 p-6 transition-colors hover:border-line-strong"
+          <div>
+            <Reveal>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Filter skills by group">
+                <button
+                  type="button"
+                  onClick={() => setActive(null)}
+                  aria-pressed={active === null}
+                  className={`chip transition-colors ${active === null ? "!border-cyan/60 !text-fg bg-cyan/10" : "hover:!text-fg"}`}
                 >
-                  <div
-                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                    style={{ background: "radial-gradient(340px circle at var(--x) var(--y), rgba(169,181,255,0.09), transparent 60%)" }}
-                    aria-hidden
-                  />
-                  <div className="relative">
-                    <div className="mb-5 flex items-center justify-between">
-                      <span className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-ink text-iris">
-                        <Icon size={18} strokeWidth={1.6} />
-                      </span>
-                      <span className="font-mono text-[11px] text-faint">{String(g.skills.length).padStart(2, "0")}</span>
-                    </div>
-                    <h3 className="font-display text-lg font-semibold tracking-tight">{g.title}</h3>
-                    <p className="mt-1.5 text-sm text-faint">{g.blurb}</p>
-                    <ul className="mt-5 flex flex-wrap gap-2">
-                      {g.skills.map((s) => {
-                        const on = filter === "all" || s.usedIn?.includes(filter);
-                        return (
-                          <li
-                            key={s.name}
-                            className={`rounded-lg border px-2.5 py-1.5 text-[13px] transition-all duration-300 ${
-                              on ? "border-line-strong bg-white/[0.04] text-fg" : "border-line text-faint opacity-40"
-                            }`}
-                          >
-                            {s.name}
-                            {s.note && <span className="ml-1.5 text-[11px] text-faint">({s.note})</span>}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                </article>
-              </Reveal>
-            );
-          })}
+                  All
+                </button>
+                {skillGroups.map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    onClick={() => setActive((a) => (a === g.id ? null : g.id))}
+                    aria-pressed={active === g.id}
+                    className={`chip transition-colors ${active === g.id ? "!text-fg" : "hover:!text-fg"}`}
+                    style={active === g.id ? { borderColor: g.color, background: `${g.color}1f` } : undefined}
+                  >
+                    <span className="h-2 w-2 rounded-full" style={{ background: g.color }} aria-hidden />
+                    {g.title}
+                  </button>
+                ))}
+              </div>
+            </Reveal>
+
+            <motion.div layout className="mt-8 grid gap-3 sm:grid-cols-2">
+              {shown.map((g) => (
+                <motion.article
+                  layout
+                  key={g.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4 }}
+                  className={`glass rounded-2xl p-5 ${active ? "sm:col-span-2" : ""}`}
+                >
+                  <h3 className="flex items-center gap-2 font-display text-[17px] font-semibold tracking-tight">
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: g.color, boxShadow: `0 0 12px ${g.color}` }} aria-hidden />
+                    {g.title}
+                  </h3>
+                  <p className="mt-1.5 text-[13px] text-faint">{g.blurb}</p>
+                  <ul className="mt-3.5 flex flex-wrap gap-1.5">
+                    {g.skills.map((s) => (
+                      <li key={s} className="rounded-md border border-line bg-ink/60 px-2 py-1 text-[12.5px] text-muted">
+                        {s}
+                      </li>
+                    ))}
+                  </ul>
+                </motion.article>
+              ))}
+            </motion.div>
+          </div>
         </div>
       </div>
     </section>

@@ -4,12 +4,12 @@ import { GithubIcon, LeetcodeIcon, LinkedinIcon } from "./ui";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-line py-10">
+    <footer className="relative z-10 border-t border-line bg-ink/60 py-10 backdrop-blur">
       <div className="container-x flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
         <div>
           <p className="font-display text-[15px] font-medium tracking-tight">{profile.name}</p>
           <p className="mt-1 text-sm text-faint">
-            © {new Date().getFullYear()} · Built with React, TypeScript, Three.js and Tailwind CSS.
+            © {new Date().getFullYear()} · Built with React, TypeScript, Three.js, Framer Motion and Tailwind CSS.
           </p>
         </div>
         <div className="flex items-center gap-5 text-muted">
