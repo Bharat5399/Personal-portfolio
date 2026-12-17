@@ -1,226 +1,272 @@
-import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, BookOpen, ChevronRight, Expand, Info } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { ArrowUpRight, Award, BookOpen, ChevronRight, Expand, Info, X } from "lucide-react";
 import { projects, type Project } from "../data/projects";
+import HelmetDiagram from "./HelmetDiagram";
 import Lightbox from "./Lightbox";
 import { GithubIcon, Reveal, SectionHeader, Serif } from "./ui";
 
-const tabs = ["Problem", "Features", "Architecture", "My role"] as const;
-type Tab = (typeof tabs)[number];
-
-function Gallery({ project }: { project: Project }) {
-  const [i, setI] = useState(0);
-  const [zoom, setZoom] = useState<string | null>(null);
-  const shot = project.shots[i];
-
+function Links({ project, compact = false }: { project: Project; compact?: boolean }) {
+  // On the card: one live link and the GitHub link. The case study shows every link.
+  const live = project.links.find((l) => l.kind === "live");
+  const gh = project.links.find((l) => l.kind === "github");
+  const list = compact ? [live, gh].filter((l): l is NonNullable<typeof l> => !!l) : project.links;
   return (
-    <div>
-      <div className="group relative overflow-hidden rounded-2xl border border-line-strong bg-ink shadow-[0_30px_80px_-40px_rgba(0,0,0,0.9)]">
-        <div className="flex items-center gap-1.5 border-b border-line bg-panel px-4 py-2.5" aria-hidden>
-          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-          <span className="ml-3 truncate font-mono text-[11px] text-faint">{shot.caption}</span>
-        </div>
-        <button type="button" onClick={() => setZoom(shot.src)} className="relative block w-full" aria-label={`Enlarge screenshot: ${shot.caption}`}>
-          <AnimatePresence mode="wait">
-            <motion.img
-              key={shot.src}
-              src={shot.src}
-              alt={shot.alt}
-              loading="lazy"
-              decoding="async"
-              width={1400}
-              height={820}
-              initial={{ opacity: 0, scale: 1.015 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.45 }}
-              className="block aspect-[16/10] w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.02]"
-            />
-          </AnimatePresence>
-          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full bg-ink/80 px-3 py-1.5 text-xs text-muted opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-            <Expand size={12} /> Enlarge
-          </span>
-        </button>
-      </div>
-      <div className="mt-3 grid grid-cols-4 gap-2" role="tablist" aria-label={`${project.name} screenshots`}>
-        {project.shots.map((s, idx) => (
-          <button
-            key={s.src}
-            type="button"
-            role="tab"
-            aria-selected={idx === i}
-            aria-label={s.caption}
-            onClick={() => setI(idx)}
-            className={`overflow-hidden rounded-lg border transition-all ${idx === i ? "border-white/40" : "border-line opacity-50 hover:opacity-90"}`}
-          >
-            <img src={s.src} alt="" loading="lazy" className="block aspect-[16/10] w-full object-cover object-top" />
-          </button>
-        ))}
-      </div>
-      <Lightbox src={zoom} alt={shot.alt} onClose={() => setZoom(null)} />
-    </div>
-  );
-}
-
-function TabBody({ project, tab }: { project: Project; tab: Tab }) {
-  if (tab === "Problem")
-    return (
-      <div className="space-y-5">
-        <p className="text-[17px] leading-relaxed text-fg/90">{project.problem}</p>
-        <p className="text-[15px] leading-relaxed text-muted">{project.architecture.summary}</p>
-      </div>
-    );
-  if (tab === "Features")
-    return (
-      <ul className="space-y-3">
-        {project.features.map((f) => (
-          <li key={f} className="flex gap-3 text-[15px] leading-relaxed text-muted">
-            <ChevronRight size={16} className="mt-1 shrink-0" style={{ color: project.accent }} />
-            {f}
-          </li>
-        ))}
-      </ul>
-    );
-  if (tab === "Architecture")
-    return (
-      <div>
-        <ol className="grid gap-2 sm:grid-cols-2">
-          {project.architecture.layers.map((l, idx) => (
-            <li key={l.name} className="relative rounded-xl border border-line bg-ink/60 p-4">
-              <span className="font-mono text-[10px] text-faint">L{idx + 1}</span>
-              <p className="mt-1 font-display text-[15px] font-semibold tracking-tight">{l.name}</p>
-              <p className="mt-1 text-[13px] leading-snug text-muted">{l.detail}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-4 text-[14px] leading-relaxed text-faint">{project.architecture.summary}</p>
-      </div>
-    );
-  return (
-    <ul className="space-y-3">
-      {project.contribution.map((c) => (
-        <li key={c} className="flex gap-3 text-[15px] leading-relaxed text-muted">
-          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: project.accent }} />
-          {c}
-        </li>
+    <>
+      {list.map((l) => (
+        <a
+          key={l.href}
+          href={l.href}
+          target="_blank"
+          rel="noreferrer"
+          className={`${l.kind === "live" ? "btn-primary" : "btn-ghost"} !px-4 !py-2.5 !text-[13px]`}
+          aria-label={`${l.label}: ${project.name} (opens in a new tab)`}
+        >
+          {l.kind === "github" ? <GithubIcon size={15} /> : l.kind === "docs" ? <BookOpen size={15} /> : <ArrowUpRight size={15} />}
+          {l.kind === "github" ? "GitHub" : l.label}
+        </a>
       ))}
-    </ul>
+    </>
   );
 }
 
-function ProjectCase({ project, flip }: { project: Project; flip: boolean }) {
-  const [tab, setTab] = useState<Tab>("Problem");
-  const tabId = (t: Tab) => `${project.id}-tab-${t.replace(/\s/g, "-").toLowerCase()}`;
+function Preview({ project }: { project: Project }) {
+  if (!project.shots.length) return <HelmetDiagram className="block aspect-[16/10] w-full" />;
+  const s = project.shots[0];
+  return (
+    <img
+      src={s.src}
+      alt={s.alt}
+      loading="lazy"
+      decoding="async"
+      width={1400}
+      height={875}
+      className="block aspect-[16/10] w-full object-cover object-top transition-transform duration-[900ms] ease-out group-hover:scale-[1.05]"
+    />
+  );
+}
+
+function ProjectCard({ project, onOpen }: { project: Project; onOpen: () => void }) {
+  const mx = useMotionValue(0.5);
+  const my = useMotionValue(0.5);
+  const rx = useSpring(useTransform(my, [0, 1], [7, -7]), { stiffness: 160, damping: 20 });
+  const ry = useSpring(useTransform(mx, [0, 1], [-9, 9]), { stiffness: 160, damping: 20 });
+  const gx = useTransform(mx, (v) => `${v * 100}%`);
+  const gy = useTransform(my, (v) => `${v * 100}%`);
+  const glare = useMotionTemplate`radial-gradient(420px circle at ${gx} ${gy}, rgba(255,255,255,0.09), transparent 55%)`;
 
   return (
-    <article aria-labelledby={`${project.id}-name`} className="relative rounded-[28px] border border-line bg-gradient-to-b from-panel/80 to-ink-2/40 p-5 sm:p-8 lg:p-10">
+    <motion.article
+      onPointerMove={(e) => {
+        if (e.pointerType !== "mouse") return;
+        const r = e.currentTarget.getBoundingClientRect();
+        mx.set((e.clientX - r.left) / r.width);
+        my.set((e.clientY - r.top) / r.height);
+      }}
+      onPointerLeave={() => {
+        mx.set(0.5);
+        my.set(0.5);
+      }}
+      style={{ rotateX: rx, rotateY: ry, transformPerspective: 1200 }}
+      className="group relative flex h-full flex-col overflow-hidden rounded-[26px] border border-line bg-panel/55 backdrop-blur-xl transition-[border-color,box-shadow] duration-500 hover:border-line-strong"
+      aria-labelledby={`p-${project.id}`}
+    >
+      <motion.div className="pointer-events-none absolute inset-0 z-20" style={{ background: glare }} aria-hidden />
       <div
-        className="pointer-events-none absolute -top-px left-10 right-10 h-px"
-        style={{ background: `linear-gradient(90deg, transparent, ${project.accent}, transparent)` }}
+        className="pointer-events-none absolute -inset-px rounded-[26px] opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+        style={{ boxShadow: `inset 0 0 0 1px ${project.accent}55, 0 30px 80px -40px ${project.accent}` }}
         aria-hidden
       />
-      <header className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="eyebrow mb-3">
-            <span style={{ color: project.accent }}>{project.index}</span> / Featured project
+      <button type="button" onClick={onOpen} className="relative block overflow-hidden border-b border-line text-left" aria-label={`Open case study: ${project.name}`}>
+        <Preview project={project} />
+        <span className="absolute left-4 top-4 rounded-full border border-line-strong bg-ink/80 px-3 py-1 font-mono text-[11px] text-muted backdrop-blur">
+          {project.index} · {project.kind}
+        </span>
+        {!project.shots.length && (
+          <span className="absolute bottom-3 right-4 font-mono text-[10.5px] uppercase tracking-[0.14em] text-faint">System block diagram</span>
+        )}
+      </button>
+
+      <div className="flex flex-1 flex-col p-6 sm:p-7">
+        <h3 id={`p-${project.id}`} className="font-display text-[24px] font-semibold leading-tight tracking-tight">
+          {project.name}
+        </h3>
+        <p className="mt-1.5 text-[15px] font-medium" style={{ color: project.accent }}>
+          {project.tagline}
+        </p>
+        <p className="mt-3 text-[15px] leading-relaxed text-muted">{project.problem}</p>
+        {project.achievement && (
+          <p className="mt-4 flex gap-2 rounded-xl border border-amber-300/25 bg-amber-300/[0.06] px-3.5 py-2.5 text-[13px] leading-snug text-amber-100/90">
+            <Award size={16} className="mt-0.5 shrink-0 text-amber-300" /> {project.achievement}
           </p>
-          <h3 id={`${project.id}-name`} className="font-display text-[clamp(1.9rem,4vw,2.8rem)] font-semibold leading-none tracking-[-0.035em]">
+        )}
+        <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Technology stack">
+          {project.stack.map((s) => (
+            <li key={s} className="rounded-md border border-line bg-ink/60 px-2 py-1 font-mono text-[11.5px] text-muted">
+              {s}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-7">
+          <Links project={project} compact />
+          <button type="button" onClick={onOpen} className="btn-ghost !px-4 !py-2.5 !text-[13px]">
+            <Info size={15} /> Case study
+          </button>
+        </div>
+      </div>
+    </motion.article>
+  );
+}
+
+function CaseStudy({ project, onClose }: { project: Project | null; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [zoom, setZoom] = useState<string | null>(null);
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (project && !d.open) d.showModal();
+    if (!project && d.open) d.close();
+  }, [project]);
+
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      onClick={(e) => e.target === ref.current && onClose()}
+      aria-labelledby="cs-title"
+      className="m-auto max-h-[92vh] w-[min(980px,94vw)] overflow-y-auto rounded-[26px] border border-line-strong bg-ink-2 p-0 text-fg backdrop:bg-black/75 backdrop:backdrop-blur-md"
+    >
+      {project && (
+        <div className="relative p-6 sm:p-9">
+          <button
+            type="button"
+            onClick={onClose}
+            autoFocus
+            className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-line-strong bg-ink/80 hover:border-cyan/50"
+            aria-label="Close case study"
+          >
+            <X size={17} />
+          </button>
+          <p className="eyebrow" style={{ color: project.accent }}>
+            {project.index} · {project.kind}
+          </p>
+          <h3 id="cs-title" className="mt-3 pr-12 font-display text-[clamp(1.6rem,3.5vw,2.3rem)] font-semibold leading-tight tracking-tight">
             {project.name}
           </h3>
           <p className="mt-2 text-muted">{project.tagline}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {project.links.map((l) => (
-            <a
-              key={l.href}
-              href={l.href}
-              target="_blank"
-              rel="noreferrer"
-              className={l.kind === "github" ? "btn-primary !py-2.5 !px-4" : "btn-ghost !py-2.5 !px-4"}
-            >
-              {l.kind === "github" ? <GithubIcon size={15} /> : l.kind === "docs" ? <BookOpen size={15} /> : <ArrowUpRight size={15} />}
-              {l.label}
-            </a>
-          ))}
-        </div>
-      </header>
 
-      <div className={`grid gap-8 lg:gap-10 ${flip ? "lg:grid-cols-[0.85fr_1.15fr] lg:[&>*:first-child]:order-2" : "lg:grid-cols-[1.15fr_0.85fr]"}`}>
-        <Gallery project={project} />
-
-        <div className="flex flex-col">
-          <div role="tablist" aria-label={`${project.name} details`} className="mb-6 flex gap-1 overflow-x-auto rounded-full border border-line p-1 [scrollbar-width:none]">
-            {tabs.map((t) => (
-              <button
-                key={t}
-                id={tabId(t)}
-                type="button"
-                role="tab"
-                aria-selected={tab === t}
-                aria-controls={`${project.id}-panel`}
-                onClick={() => setTab(t)}
-                className={`relative whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] transition-colors ${tab === t ? "text-ink" : "text-muted hover:text-fg"}`}
-              >
-                {tab === t && <motion.span layoutId={`${project.id}-tab`} className="absolute inset-0 rounded-full bg-fg" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
-                <span className="relative">{t}</span>
-              </button>
-            ))}
-          </div>
-
-          <div id={`${project.id}-panel`} role="tabpanel" aria-labelledby={tabId(tab)} className="min-h-[260px]">
-            <AnimatePresence mode="wait">
-              <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25 }}>
-                <TabBody project={project} tab={tab} />
-              </motion.div>
-            </AnimatePresence>
-          </div>
-
-          <div className="mt-auto pt-8">
-            <p className="eyebrow mb-3">Built with</p>
-            <ul className="flex flex-wrap gap-1.5">
-              {project.stack.map((s) => (
-                <li key={s} className="rounded-md border border-line bg-ink/50 px-2 py-1 font-mono text-[11.5px] text-muted">
-                  {s}
-                </li>
-              ))}
-            </ul>
-            {project.note && (
-              <p className="mt-5 flex gap-2 text-[13px] leading-relaxed text-faint">
-                <Info size={14} className="mt-0.5 shrink-0" /> {project.note}
-              </p>
+          <div className="mt-7 grid gap-3 sm:grid-cols-2">
+            {project.shots.length ? (
+              project.shots.map((s) => (
+                <button
+                  key={s.src}
+                  type="button"
+                  onClick={() => setZoom(s.src)}
+                  className="group relative overflow-hidden rounded-xl border border-line"
+                  aria-label={`Enlarge screenshot: ${s.caption}`}
+                >
+                  <img src={s.src} alt={s.alt} loading="lazy" className="block aspect-[16/10] w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]" />
+                  <span className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-full bg-ink/85 px-2.5 py-1 text-[11px] text-muted">
+                    <Expand size={11} /> {s.caption}
+                  </span>
+                </button>
+              ))
+            ) : (
+              <div className="overflow-hidden rounded-xl border border-line sm:col-span-2">
+                <HelmetDiagram className="block w-full" />
+              </div>
             )}
           </div>
+
+          <div className="mt-9 grid gap-9 md:grid-cols-2">
+            <div>
+              <h4 className="eyebrow mb-3">The problem</h4>
+              <p className="text-[15px] leading-relaxed text-fg/90">{project.problem}</p>
+              {project.architecture && (
+                <>
+                  <h4 className="eyebrow mb-3 mt-8">How it works</h4>
+                  <p className="text-[15px] leading-relaxed text-muted">{project.architecture.summary}</p>
+                  <ol className="mt-4 grid grid-cols-2 gap-2">
+                    {project.architecture.layers.map((l, i) => (
+                      <li key={l.name} className="rounded-xl border border-line bg-panel/60 p-3">
+                        <p className="font-mono text-[11px] text-faint">0{i + 1}</p>
+                        <p className="mt-1 text-sm font-medium">{l.name}</p>
+                        <p className="mt-0.5 text-[12.5px] leading-snug text-faint">{l.detail}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </>
+              )}
+            </div>
+            <div>
+              <h4 className="eyebrow mb-3">Features</h4>
+              <ul className="space-y-2.5">
+                {project.features.map((f) => (
+                  <li key={f} className="flex gap-2.5 text-[14.5px] leading-relaxed text-muted">
+                    <ChevronRight size={16} className="mt-1 shrink-0" style={{ color: project.accent }} />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              {project.contribution && (
+                <>
+                  <h4 className="eyebrow mb-3 mt-8">What I did</h4>
+                  <ul className="space-y-2.5">
+                    {project.contribution.map((c) => (
+                      <li key={c} className="flex gap-2.5 text-[14.5px] leading-relaxed text-muted">
+                        <ChevronRight size={16} className="mt-1 shrink-0 text-faint" />
+                        {c}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          </div>
+
+          {(project.note || project.achievement) && (
+            <p className="mt-8 rounded-xl border border-line bg-panel/50 px-4 py-3 text-[13px] leading-relaxed text-faint">
+              {project.achievement ?? project.note}
+            </p>
+          )}
+          {project.links.length > 0 && (
+            <div className="mt-8 flex flex-wrap gap-2">
+              <Links project={project} />
+            </div>
+          )}
+          <Lightbox src={zoom} alt={`${project.name} screenshot`} onClose={() => setZoom(null)} />
         </div>
-      </div>
-    </article>
+      )}
+    </dialog>
   );
 }
 
 export default function Projects() {
+  const [open, setOpen] = useState<Project | null>(null);
   return (
-    <section id="projects" aria-labelledby="projects-title" className="relative py-24 md:py-32 border-t border-line">
+    <section id="projects" data-scene="code" aria-labelledby="projects-title" className="relative py-28 md:py-36">
       <div className="container-x">
         <SectionHeader
           id="projects-title"
-          index="03"
+          index="04"
           label="Featured projects"
           title={
             <>
-              Two products, built and <Serif>deployed.</Serif>
+              Things I've built, <Serif>end to end.</Serif>
             </>
           }
-          lead="Each one has a live demo and public source code. Open the tabs to see the problem, the architecture and exactly what I did."
+          lead="Two full stack apps, a hardware research project and a responsive website. Open a case study for the features, the architecture and my part in it."
         />
-        <div className="space-y-10 md:space-y-14">
+        <div className="grid gap-6 md:grid-cols-2 lg:gap-8">
           {projects.map((p, i) => (
-            <Reveal key={p.id} y={30}>
-              <ProjectCase project={p} flip={i % 2 === 1} />
+            <Reveal key={p.id} delay={(i % 2) * 0.08} className="h-full">
+              <ProjectCard project={p} onOpen={() => setOpen(p)} />
             </Reveal>
           ))}
         </div>
       </div>
+      <CaseStudy project={open} onClose={() => setOpen(null)} />
     </section>
   );
 }

@@ -5,11 +5,11 @@ import { profile } from "../data/profile";
 import { useActiveSection } from "../hooks/useActiveSection";
 
 const links = [
-  { id: "about", label: "About" },
+  { id: "journey", label: "Journey" },
+  { id: "engineering", label: "Engineering" },
   { id: "skills", label: "Skills" },
   { id: "projects", label: "Projects" },
-  { id: "journey", label: "Journey" },
-  { id: "credentials", label: "Credentials" },
+  { id: "experience", label: "Experience" },
   { id: "contact", label: "Contact" },
 ];
 const ids = ["home", ...links.map((l) => l.id)];
@@ -42,7 +42,7 @@ export default function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       <motion.div
-        className="absolute left-0 top-0 h-[2px] w-full origin-left bg-gradient-to-r from-iris via-iris to-peach"
+        className="absolute left-0 top-0 h-[2px] w-full origin-left bg-gradient-to-r from-iris via-cyan to-violet"
         style={{ scaleX: progress }}
         aria-hidden
       />

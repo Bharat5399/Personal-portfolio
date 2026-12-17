@@ -1,96 +1,53 @@
-export type ProjectId = "axovest" | "gyansetu";
-
-export interface Skill {
-  name: string;
-  note?: string; // honest qualifier taken from the resume, e.g. "basics"
-  usedIn?: ProjectId[];
-}
-
 export interface SkillGroup {
   id: string;
   title: string;
   blurb: string;
-  skills: Skill[];
+  color: string;
+  skills: string[];
 }
 
-// Source: "Technical Skills" in the resume. "usedIn" is only set where the project code shows it.
+// Grouped exactly as Bharat listed them. No percentages or ratings, on purpose.
 export const skillGroups: SkillGroup[] = [
   {
-    id: "languages",
-    title: "Programming Languages",
-    blurb: "JavaScript for product work, C++ for problem solving.",
-    skills: [
-      { name: "JavaScript (ES6+)", usedIn: ["axovest", "gyansetu"] },
-      { name: "C++", note: "DSA practice" },
-      { name: "C" },
-    ],
+    id: "programming",
+    title: "Programming",
+    blurb: "C++ for problem solving, JavaScript for products, Python and SQL for data.",
+    color: "#7aa7ff",
+    skills: ["C++", "JavaScript", "Python", "SQL"],
   },
   {
     id: "frontend",
-    title: "Frontend Development",
-    blurb: "Component-driven UIs that work on phones too.",
-    skills: [
-      { name: "React.js", usedIn: ["axovest", "gyansetu"] },
-      { name: "Redux", usedIn: ["gyansetu"] },
-      { name: "HTML5", usedIn: ["axovest", "gyansetu"] },
-      { name: "CSS3", usedIn: ["axovest", "gyansetu"] },
-      { name: "Tailwind CSS", usedIn: ["gyansetu"] },
-      { name: "Responsive Design", usedIn: ["axovest", "gyansetu"] },
-    ],
+    title: "Frontend",
+    blurb: "Component-driven interfaces that work on phones too.",
+    color: "#38e1f5",
+    skills: ["HTML5", "CSS3", "React.js", "Redux Toolkit", "Tailwind CSS"],
   },
   {
     id: "backend",
-    title: "Backend Development",
+    title: "Backend",
     blurb: "REST APIs where the server, not the browser, is trusted.",
-    skills: [
-      { name: "Node.js", usedIn: ["axovest", "gyansetu"] },
-      { name: "Express.js", usedIn: ["axovest", "gyansetu"] },
-      { name: "REST APIs", usedIn: ["axovest", "gyansetu"] },
-      { name: "JWT Authentication", usedIn: ["axovest", "gyansetu"] },
-      { name: "Middleware", usedIn: ["axovest", "gyansetu"] },
-    ],
-  },
-  {
-    id: "database",
-    title: "Databases",
-    blurb: "Schemas designed around how the data is read.",
-    skills: [
-      { name: "MongoDB", usedIn: ["axovest", "gyansetu"] },
-      { name: "Mongoose", usedIn: ["axovest", "gyansetu"] },
-      { name: "MongoDB Atlas", usedIn: ["axovest", "gyansetu"] },
-    ],
+    color: "#a78bfa",
+    skills: ["Node.js", "Express.js", "REST APIs", "MongoDB", "Mongoose", "JWT Authentication"],
   },
   {
     id: "cloud",
-    title: "Cloud and DevOps",
-    blurb: "Shipping to real hosts and debugging what breaks there.",
-    skills: [
-      { name: "Vercel", usedIn: ["axovest", "gyansetu"] },
-      { name: "Render", usedIn: ["axovest", "gyansetu"] },
-      { name: "AWS (Amplify)" },
-      { name: "Linux" },
-      { name: "Git / GitHub", usedIn: ["axovest", "gyansetu"] },
-      { name: "CI/CD", note: "learning", usedIn: ["axovest"] },
-      { name: "Docker", note: "basics" },
-    ],
+    title: "Cloud & DevOps",
+    blurb: "Shipping to real hosts and fixing what breaks there.",
+    color: "#60e3b0",
+    skills: ["AWS", "Linux", "Docker", "CI/CD", "Git", "GitHub"],
   },
   {
-    id: "tools",
-    title: "Tools and Technologies",
-    blurb: "The everyday kit, plus the services my projects depend on.",
-    skills: [
-      { name: "Postman", usedIn: ["axovest", "gyansetu"] },
-      { name: "VS Code" },
-      { name: "Razorpay", usedIn: ["gyansetu"] },
-      { name: "Cloudinary", usedIn: ["gyansetu"] },
-    ],
+    id: "cs",
+    title: "Computer Science",
+    blurb: "The fundamentals behind every system.",
+    color: "#f0abfc",
+    skills: ["Data Structures & Algorithms", "OOP", "DBMS", "Operating Systems", "Computer Networks"],
   },
-];
-
-export const coreCS = [
-  "Data Structures & Algorithms",
-  "Object-Oriented Programming",
-  "Operating Systems",
-  "DBMS",
-  "Computer Networks",
+  {
+    id: "iot",
+    title: "Electronics & IoT",
+    blurb: "Hardware that senses the world and talks to software.",
+    color: "#fbbf77",
+    skills: ["ESP32", "Arduino", "PCB Design", "Sensors", "GPS & GSM", "Embedded Systems"],
+  },
 ];
