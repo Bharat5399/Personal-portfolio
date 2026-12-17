@@ -1,13 +1,12 @@
 import { useRef, useState } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
-import { Award, BadgeCheck, Briefcase, Expand, FlaskConical, GraduationCap, Sparkles, Trophy } from "lucide-react";
+import { Award, BadgeCheck, Expand, FlaskConical, GraduationCap, Sparkles, Trophy } from "lucide-react";
 import { timeline, type TimelineKind } from "../data/journey";
 import { certifications, courses } from "../data/certifications";
 import Lightbox from "./Lightbox";
 import { Reveal, SectionHeader, Serif } from "./ui";
 
-const kindStyle: Record<TimelineKind, { Icon: typeof Briefcase; color: string }> = {
-  Internship: { Icon: Briefcase, color: "#7aa7ff" },
+const kindStyle: Record<TimelineKind, { Icon: typeof Award; color: string }> = {
   Research: { Icon: FlaskConical, color: "#fbbf77" },
   Achievement: { Icon: Trophy, color: "#fbbf77" },
   Honours: { Icon: Sparkles, color: "#a78bfa" },
@@ -26,10 +25,10 @@ export default function Experience() {
         <SectionHeader
           id="exp-title"
           index="05"
-          label="Experience and achievements"
+          label="Education and achievements"
           title={
             <>
-              Internships, research <Serif>and milestones.</Serif>
+              Education, research <Serif>and certifications.</Serif>
             </>
           }
         />

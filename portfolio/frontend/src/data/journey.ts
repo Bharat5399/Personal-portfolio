@@ -37,7 +37,7 @@ export const milestones: Milestone[] = [
     title: "Strong fundamentals",
     period: "2022 – 2026",
     detail:
-      "B.E. in E&TC with Honours in Data Science. Built a base in programming, data structures, databases and networks, plus industry internships and a research paper at IGNITE-2026.",
+      "B.E. in E&TC with Honours in Data Science. Built a base in programming, data structures, databases and networks, and presented a research paper at IGNITE-2026.",
   },
   {
     step: "05",
@@ -49,7 +49,7 @@ export const milestones: Milestone[] = [
   },
 ];
 
-export type TimelineKind = "Internship" | "Education" | "Honours" | "Research" | "Achievement";
+export type TimelineKind = "Education" | "Honours" | "Research" | "Achievement";
 
 export interface TimelineItem {
   kind: TimelineKind;
@@ -60,7 +60,7 @@ export interface TimelineItem {
   image?: string;
 }
 
-// Experience and achievements, newest first. Only what Bharat listed himself.
+// Education and achievements, newest first. Only what Bharat listed himself.
 export const timeline: TimelineItem[] = [
   {
     kind: "Research",
@@ -70,23 +70,6 @@ export const timeline: TimelineItem[] = [
     detail:
       "Research paper accepted for oral presentation: “Smart Helmet for Alcohol Detection and Engine Locking, using GPS and GSM Alert System”, at the 1st International Conference IGNITE-2026, technically sponsored by IEEE Pune Section.",
     image: igniteImg,
-  },
-  {
-    kind: "Internship",
-    date: "2025 – 2026",
-    title: "Electrical Control Panel Design and Assembly Intern",
-    org: "PowerTech System",
-  },
-  {
-    kind: "Internship",
-    title: "Electrical Control Panel Design and Assembly Intern",
-    org: "Electropoint Automation",
-  },
-  {
-    kind: "Internship",
-    date: "Dec 2024 – Feb 2025",
-    title: "PCB Design Intern",
-    org: "ShineArc Technology",
   },
   {
     kind: "Achievement",
