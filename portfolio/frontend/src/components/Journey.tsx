@@ -40,7 +40,7 @@ function Portrait() {
           className="block aspect-[4/5] w-full rounded-[22px] object-cover object-top"
         />
         <figcaption className="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-line-strong bg-ink px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted">
-          Buldhana → Pune
+          Full Stack Developer
         </figcaption>
       </div>
     </motion.figure>
@@ -106,10 +106,10 @@ export default function Journey() {
         <SectionHeader
           id="journey-title"
           index="01"
-          label="My journey"
+          label="About me"
           title={
             <>
-              From a village in Buldhana <Serif>to building software.</Serif>
+              From engineering fundamentals <Serif>to production software.</Serif>
             </>
           }
         />

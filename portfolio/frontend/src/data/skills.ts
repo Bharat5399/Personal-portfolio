@@ -34,7 +34,7 @@ export const skillGroups: SkillGroup[] = [
     title: "Cloud & DevOps",
     blurb: "Shipping to real hosts and fixing what breaks there.",
     color: "#60e3b0",
-    skills: ["AWS", "Linux", "Docker", "CI/CD", "Git", "GitHub"],
+    skills: ["AWS", "Linux", "Shell Scripting", "Docker", "CI/CD", "Git", "GitHub"],
   },
   {
     id: "cs",
@@ -42,12 +42,5 @@ export const skillGroups: SkillGroup[] = [
     blurb: "The fundamentals behind every system.",
     color: "#f0abfc",
     skills: ["Data Structures & Algorithms", "OOP", "DBMS", "Operating Systems", "Computer Networks"],
-  },
-  {
-    id: "iot",
-    title: "Electronics & IoT",
-    blurb: "Hardware that senses the world and talks to software.",
-    color: "#fbbf77",
-    skills: ["ESP32", "Arduino", "PCB Design", "Sensors", "GPS & GSM", "Embedded Systems"],
   },
 ];

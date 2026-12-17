@@ -3,7 +3,7 @@ import * as THREE from "three";
 // Each generator fills exactly `n` points (x, y, z) so the particle field can
 // morph from any shape to any other by blending two position buffers.
 
-export type ShapeName = "core" | "path" | "chip" | "waves" | "code" | "helix" | "globe";
+export type ShapeName = "core" | "path" | "network" | "waves" | "code" | "helix" | "globe";
 
 const rand = (a = -1, b = 1) => a + Math.random() * (b - a);
 
@@ -76,64 +76,32 @@ function path(n: number) {
   return a;
 }
 
-/** Engineering: a microcontroller on a PCB with traces running out to vias. */
-function chip(n: number) {
+/** What I do: a network of services, like an architecture diagram in 3D. */
+function network(n: number) {
   const a = out(n);
-  const half = 0.95;
-  // Pre-build trace polylines (Manhattan routing) from the chip edges.
-  const traces: THREE.Vector3[][] = [];
-  const sides = [
-    [1, 0],
-    [-1, 0],
-    [0, 1],
-    [0, -1],
-  ];
-  for (const [sx, sy] of sides) {
-    for (let k = 0; k < 7; k++) {
-      const off = -0.75 + (k / 6) * 1.5;
-      const start = new THREE.Vector3(sx ? sx * (half + 0.18) : off, sy ? sy * (half + 0.18) : off, 0);
-      const len1 = 0.5 + Math.random() * 1.1;
-      const mid = start.clone().add(new THREE.Vector3(sx * len1, sy * len1, 0));
-      const bend = (Math.random() < 0.5 ? -1 : 1) * (0.3 + Math.random() * 0.8);
-      const mid2 = mid.clone().add(new THREE.Vector3(sy ? bend : 0, sx ? bend : 0, 0));
-      const len2 = 0.3 + Math.random() * 0.9;
-      const end = mid2.clone().add(new THREE.Vector3(sx * len2, sy * len2, 0));
-      traces.push([start, mid, mid2, end]);
-    }
+  const nodes: THREE.Vector3[] = [];
+  for (let i = 0; i < 46; i++) {
+    const v = new THREE.Vector3(rand(), rand(), rand()).normalize().multiplyScalar(1.2 + Math.random() * 1.6);
+    nodes.push(new THREE.Vector3(v.x * 1.35, v.y * 0.85, v.z * 0.8));
   }
-  const body = Math.floor(n * 0.3);
-  const pins = Math.floor(n * 0.08);
-  const vias = Math.floor(n * 0.1);
+  const edges: [THREE.Vector3, THREE.Vector3][] = [];
+  nodes.forEach((p) => {
+    const near = nodes
+      .filter((q) => q !== p)
+      .sort((x, y) => x.distanceTo(p) - y.distanceTo(p))
+      .slice(0, 3);
+    near.forEach((q) => edges.push([p, q]));
+  });
+  const nodePts = Math.floor(n * 0.3);
   for (let i = 0; i < n; i++) {
-    if (i < body) {
-      // Chip body: filled top face plus a bright outline.
-      if (i % 4 === 0) {
-        const t = Math.random() * 4;
-        const e = t % 1;
-        const side = Math.floor(t);
-        const x = side === 0 ? -half + e * 2 * half : side === 1 ? half : side === 2 ? half - e * 2 * half : -half;
-        const y = side === 0 ? -half : side === 1 ? -half + e * 2 * half : side === 2 ? half : half - e * 2 * half;
-        set(a, i, x, y, 0.12);
-      } else {
-        set(a, i, rand(-half, half), rand(-half, half), rand(0.05, 0.14));
-      }
-    } else if (i < body + pins) {
-      const side = sides[i % 4];
-      const k = Math.floor(Math.random() * 7);
-      const off = -0.75 + (k / 6) * 1.5 + rand(-0.04, 0.04);
-      const d = half + rand(0.02, 0.18);
-      set(a, i, side[0] ? side[0] * d : off, side[1] ? side[1] * d : off, rand(0, 0.05));
-    } else if (i < body + pins + vias) {
-      const tr = traces[i % traces.length];
-      const end = tr[3];
-      const t = Math.random() * Math.PI * 2;
-      const r = 0.09 + rand(-0.015, 0.015);
-      set(a, i, end.x + Math.cos(t) * r, end.y + Math.sin(t) * r, 0);
+    if (i < nodePts) {
+      const c = nodes[i % nodes.length];
+      const v = new THREE.Vector3(rand(), rand(), rand()).normalize().multiplyScalar(i % 4 === 0 ? 0.11 : Math.random() * 0.08);
+      set(a, i, c.x + v.x, c.y + v.y, c.z + v.z);
     } else {
-      const tr = traces[i % traces.length];
-      const seg = Math.floor(Math.random() * 3);
-      const p = tr[seg].clone().lerp(tr[seg + 1], Math.random());
-      set(a, i, p.x + rand(-0.012, 0.012), p.y + rand(-0.012, 0.012), rand(-0.01, 0.01));
+      const [p, q] = edges[i % edges.length];
+      const t = Math.random();
+      set(a, i, p.x + (q.x - p.x) * t + rand(-0.01, 0.01), p.y + (q.y - p.y) * t + rand(-0.01, 0.01), p.z + (q.z - p.z) * t);
     }
   }
   return a;
@@ -241,7 +209,7 @@ function globe(n: number) {
 export const shapeBuilders: Record<ShapeName, (n: number) => Float32Array> = {
   core,
   path,
-  chip,
+  network,
   waves,
   code,
   helix,

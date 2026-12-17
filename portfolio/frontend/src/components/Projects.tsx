@@ -256,11 +256,11 @@ export default function Projects() {
               Things I've built, <Serif>end to end.</Serif>
             </>
           }
-          lead="Two full stack apps, a hardware research project and a responsive website. Open a case study for the features, the architecture and my part in it."
+          lead="Production-style full stack applications, plus a research project presented at IGNITE-2026. Open a case study for the features, the architecture and my part in it."
         />
-        <div className="grid gap-6 md:grid-cols-2 lg:gap-8">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-7">
           {projects.map((p, i) => (
-            <Reveal key={p.id} delay={(i % 2) * 0.08} className="h-full">
+            <Reveal key={p.id} delay={(i % 3) * 0.08} className={`h-full ${i === 2 ? "md:col-span-2 lg:col-span-1" : ""}`}>
               <ProjectCard project={p} onOpen={() => setOpen(p)} />
             </Reveal>
           ))}

@@ -23,7 +23,7 @@ interface SceneCfg {
 const DESKTOP: Record<ShapeName, SceneCfg> = {
   core: { pos: [2.75, 0.1, 0], rot: [0.25, 0, 0], scale: 0.92, spin: 0.12, cam: 8.6, opacity: 1, wave: 0 },
   path: { pos: [0, -0.1, -1.6], rot: [0.3, -0.25, 0], scale: 1.15, spin: 0, cam: 8, opacity: 0.5, wave: 0 },
-  chip: { pos: [0, -0.1, -1.5], rot: [-0.85, 0, 0.55], scale: 1.25, spin: 0, cam: 8, opacity: 0.6, wave: 0 },
+  network: { pos: [0, 0, -2.4], rot: [0.2, 0, 0], scale: 1.4, spin: 0.08, cam: 8, opacity: 0.35, wave: 0 },
   waves: { pos: [0, -1.5, -1.8], rot: [0.45, 0, 0], scale: 1.2, spin: 0, cam: 8, opacity: 0.4, wave: 1 },
   code: { pos: [0, 0.3, -2.2], rot: [0.05, 0, 0], scale: 1.15, spin: 0, cam: 8, opacity: 0.5, wave: 0 },
   helix: { pos: [0, 0, -2], rot: [0, 0, 0.18], scale: 1.1, spin: 0.22, cam: 8, opacity: 0.45, wave: 0 },
@@ -34,7 +34,7 @@ const DESKTOP: Record<ShapeName, SceneCfg> = {
 const MOBILE: Record<ShapeName, SceneCfg> = {
   core: { pos: [0, 1.4, -1.5], rot: [0.25, 0, 0], scale: 0.9, spin: 0.12, cam: 9.5, opacity: 0.6, wave: 0 },
   path: { pos: [0, 0, -1.5], rot: [0.3, -0.2, 1.1], scale: 0.85, spin: 0, cam: 9.5, opacity: 0.45, wave: 0 },
-  chip: { pos: [0, 0, -2], rot: [-0.7, 0, 0.55], scale: 1, spin: 0, cam: 9.5, opacity: 0.4, wave: 0 },
+  network: { pos: [0, 0, -2], rot: [0.2, 0, 0], scale: 1, spin: 0.08, cam: 9.5, opacity: 0.35, wave: 0 },
   waves: { pos: [0, -0.5, -1.5], rot: [0.5, 0, 1.2], scale: 0.85, spin: 0, cam: 9.5, opacity: 0.4, wave: 1 },
   code: { pos: [0, 0.4, -2.5], rot: [0.05, 0, 0], scale: 0.6, spin: 0, cam: 9.5, opacity: 0.35, wave: 0 },
   helix: { pos: [0, 0, -2.5], rot: [0, 0, 0.12], scale: 1, spin: 0.22, cam: 9.5, opacity: 0.35, wave: 0 },
